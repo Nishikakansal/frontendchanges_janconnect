@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Building, TriangleAlert as AlertTriangle, FileText, Users, TrendingUp, Clock, CircleCheck as CheckCircle, Activity, LogOut, Settings, ChartBar as BarChart3, Hammer, UserCheck } from 'lucide-react-native';
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import {
   getCurrentUser,
   getUserProfile,
@@ -222,12 +224,18 @@ export default function DepartmentAdminHome() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        style={styles.backgroundGradient}
+      />
+      
+      <ScrollView
+        style={styles.scrollView}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
       {/* Header */}
-      <View style={styles.header}>
+      <BlurView intensity={20} tint="light" style={styles.header}>
         <View style={styles.headerContent}>
           <View style={styles.adminBadge}>
             <Building size={16} color="#FFFFFF" />
@@ -241,85 +249,93 @@ export default function DepartmentAdminHome() {
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <LogOut size={20} color="#EF4444" />
         </TouchableOpacity>
-      </View>
+      </BlurView>
 
       {/* Quick Stats */}
-      <View style={styles.statsSection}>
+      <BlurView intensity={40} tint="light" style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Department Overview</Text>
         <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <AlertTriangle size={24} color="#EF4444" />
             <Text style={styles.statNumber}>{stats.assignedIssues}</Text>
             <Text style={styles.statLabel}>Assigned Issues</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <FileText size={24} color="#F59E0B" />
             <Text style={styles.statNumber}>{stats.activeTenders}</Text>
             <Text style={styles.statLabel}>Active Tenders</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <Users size={24} color="#8B5CF6" />
             <Text style={styles.statNumber}>{stats.activeContractors}</Text>
             <Text style={styles.statLabel}>Contractors</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <CheckCircle size={24} color="#10B981" />
             <Text style={styles.statNumber}>{stats.completedProjects}</Text>
             <Text style={styles.statLabel}>Completed</Text>
-          </View>
+          </BlurView>
         </View>
-      </View>
+      </BlurView>
 
       {/* Performance Metrics */}
-      <View style={styles.performanceSection}>
+      <BlurView intensity={40} tint="light" style={styles.performanceSection}>
         <Text style={styles.sectionTitle}>Performance Metrics</Text>
         <View style={styles.performanceGrid}>
-          <View style={styles.performanceCard}>
+          <BlurView intensity={20} tint="light" style={styles.performanceCard}>
             <Clock size={20} color="#10B981" />
             <Text style={styles.performanceValue}>{stats.avgCompletionTime}</Text>
             <Text style={styles.performanceLabel}>Avg Completion Time</Text>
-          </View>
-          <View style={styles.performanceCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.performanceCard}>
             <TrendingUp size={20} color="#8B5CF6" />
             <Text style={styles.performanceValue}>94%</Text>
             <Text style={styles.performanceLabel}>Success Rate</Text>
-          </View>
+          </BlurView>
         </View>
-      </View>
+      </BlurView>
 
       {/* Admin Menu */}
-      <View style={styles.menuSection}>
+      <BlurView intensity={40} tint="light" style={styles.menuSection}>
         <Text style={styles.sectionTitle}>Department Tools</Text>
         <View style={styles.menuGrid}>
           {menuItems.map((item) => {
             const IconComponent = item.icon;
             return (
-              <TouchableOpacity
+              <BlurView
                 key={item.id}
+                intensity={20}
+                tint="light"
                 style={styles.menuItem}
-                onPress={() => router.push(item.route)}
               >
-                <View style={[styles.menuIcon, { backgroundColor: item.color + '20' }]}>
-                  <IconComponent size={24} color={item.color} />
-                </View>
-                <View style={styles.menuContent}>
-                  <Text style={styles.menuTitle}>{item.title}</Text>
-                  <Text style={styles.menuDescription}>{item.description}</Text>
-                </View>
-                {item.badge > 0 && (
-                  <View style={styles.menuBadge}>
-                    <Text style={styles.menuBadgeText}>{item.badge}</Text>
+                <TouchableOpacity
+                  style={styles.menuItemContent}
+                  onPress={() => router.push(item.route)}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: item.color + '20' }]}>
+                    <IconComponent size={24} color={item.color} />
                   </View>
-                )}
-                <View style={styles.menuArrow}>
-                  <Text style={styles.arrowText}>›</Text>
-                </View>
-              </TouchableOpacity>
+                  <View style={styles.menuContent}>
+                    <Text style={styles.menuTitle}>{item.title}</Text>
+                    <Text style={styles.menuDescription}>{item.description}</Text>
+                  </View>
+                  {item.badge > 0 && (
+                    <View style={styles.menuBadge}>
+                      <Text style={styles.menuBadgeText}>{item.badge}</Text>
+                    </View>
+                  )}
+                  <View style={styles.menuArrow}>
+                    <Text style={styles.arrowText}>›</Text>
+                  </View>
+                </TouchableOpacity>
+              </BlurView>
             );
           })}
         </View>
-      </View>
-    </ScrollView>
+      </BlurView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -327,6 +343,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
+  },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  scrollView: {
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,
@@ -341,18 +367,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   header: {
-    backgroundColor: '#FFFFFF',
-    paddingTop: 60,
     paddingBottom: 24,
     paddingHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
   },
   headerContent: {
     flex: 1,
@@ -391,15 +412,11 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   statsSection: {
-    backgroundColor: '#FFFFFF',
     margin: 20,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   sectionTitle: {
     fontSize: 18,
@@ -415,12 +432,11 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: '#F9FAFB',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   statNumber: {
     fontSize: 24,
@@ -436,16 +452,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   performanceSection: {
-    backgroundColor: '#FFFFFF',
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   performanceGrid: {
     flexDirection: 'row',
@@ -453,12 +465,11 @@ const styles = StyleSheet.create({
   },
   performanceCard: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.1)',
     gap: 8,
   },
   performanceValue: {
@@ -473,25 +484,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   menuSection: {
-    backgroundColor: '#FFFFFF',
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   menuGrid: {
     gap: 4,
   },
   menuItem: {
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+  },
+  menuItemContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingHorizontal: 4,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },

@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react"
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions, RefreshControl, Alert, Image } from "react-native"
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions, RefreshControl, Alert, Image, ScrollView } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import {
-  Bell,
   MapPin,
   Users,
   TrendingUp,
@@ -11,11 +10,11 @@ import {
   MessageSquare,
   Star,
   Activity,
-  Zap,
-  Target,
-  Award,
-  ChevronLeft,
-  ChevronRight,
+  Menu,
+  Settings,
+  BarChart3,
+  FileText,
+  Eye,
 } from "lucide-react-native"
 import {
   getCurrentUser,
@@ -29,7 +28,8 @@ import {
 } from "../../lib/supabase"
 import { useTranslation } from "react-i18next"
 import { useRouter } from "expo-router"
-import { ThemedView, ThemedText, ThemedScrollView, ThemedSafeArea } from "../../components/ui/ThemedComponents"
+import ModernSidebar from "../../components/ui/ModernSidebar"
+import { BlurView } from "expo-blur"
 import { ModernCard, CardContent } from "../../components/ui/ModernCard"
 import ModernBadge from "../../components/ui/ModernBadge"
 import Animated, {
@@ -39,19 +39,17 @@ import Animated, {
   withTiming,
   interpolate,
 } from "react-native-reanimated"
-import { useTheme } from "../../contexts/ThemeContext"
 
 const { width } = Dimensions.get("window")
 
 export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { theme, isDark } = useTheme()
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [notifications, setNotifications] = useState([])
+  const [showSidebar, setShowSidebar] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [stats, setStats] = useState({
     totalIssues: 0,
@@ -74,25 +72,25 @@ export default function HomeScreen() {
   const carouselImages = [
     {
       id: 1,
-      url: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&h=200&fit=crop&crop=center",
+      url: "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=400&h=200&fit=crop",
       title: "Smart City Initiative",
       desc: "Building tomorrow",
     },
     {
       id: 2,
-      url: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&h=200&fit=crop&crop=center",
+      url: "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=400&h=200&fit=crop",
       title: "Community Progress",
       desc: "Together we grow",
     },
     {
       id: 3,
-      url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=200&fit=crop&crop=center",
+      url: "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=400&h=200&fit=crop",
       title: "Infrastructure Growth",
       desc: "Modern solutions",
     },
     {
       id: 4,
-      url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=200&fit=crop&crop=center",
+      url: "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=400&h=200&fit=crop",
       title: "Urban Development",
       desc: "Future ready",
     },
@@ -145,7 +143,6 @@ export default function HomeScreen() {
       ])
     } catch (error) {
       console.error("Error loading data:", error)
-      Alert.alert("Error", "Failed to load dashboard data")
     } finally {
       setLoading(false)
     }
@@ -262,7 +259,6 @@ export default function HomeScreen() {
     try {
       const { data, error } = await getUserNotifications()
       if (error) throw error
-      setNotifications(data || [])
     } catch (error) {
       console.error("Error loading notifications:", error)
     }
@@ -311,8 +307,6 @@ export default function HomeScreen() {
     }
   }
 
-  const unreadNotifications = notifications.filter((n) => !n.is_read).length
-
   const nextImage = () => {
     setCurrentImageIndex((prev) => (prev + 1) % carouselImages.length)
   }
@@ -329,306 +323,229 @@ export default function HomeScreen() {
 
   if (loading) {
     return (
-      <ThemedView style={styles.loadingContainer}>
-        <View style={[styles.loadingSpinner, { backgroundColor: theme.colors.card }]}>
-          <Activity size={24} color={theme.colors.primary} />
+      <View style={styles.loadingContainer}>
+        <View style={styles.loadingSpinner}>
+          <Activity size={24} color="#3B82F6" />
         </View>
-        <ThemedText style={styles.loadingText}>Loading...</ThemedText>
-      </ThemedView>
+        <Text style={styles.loadingText}>Loading...</Text>
+      </View>
     )
   }
 
   return (
-    <ThemedSafeArea>
-      <ThemedScrollView
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        style={styles.backgroundGradient}
+      />
+      
+      <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Animated.View style={[animatedHeaderStyle]}>
-          <ThemedView style={[styles.header, { backgroundColor: theme.colors.card }]} card>
-            <View style={styles.headerTop}>
-              <View>
-                <ThemedText style={styles.greeting} size="xl" weight="bold">
-                  {getGreeting()}, {profile?.full_name?.split(" ")[0] || "User"}!
-                </ThemedText>
-                <ModernBadge variant="info" size="sm" animated={true} style={styles.userBadge}>
-                  {getUserTypeDisplay(profile?.user_type)}
-                </ModernBadge>
-              </View>
-              <TouchableOpacity style={[styles.notificationBtn, { backgroundColor: theme.colors.surface }]}>
-                <Bell size={18} color={theme.colors.text} />
-                {unreadNotifications > 0 && (
-                  <ModernBadge variant="error" size="sm" style={styles.notificationDot} pulse={true}>
-                    {unreadNotifications}
+        {/* Welcome Section */}
+        <Animated.View style={[styles.welcomeSection, animatedHeaderStyle]}>
+          <BlurView intensity={20} tint="light" style={styles.welcomeCard}>
+            <LinearGradient
+              colors={['rgba(255, 255, 255, 0.9)', 'rgba(248, 250, 252, 0.9)']}
+              style={styles.welcomeContent}
+            >
+              <View style={styles.welcomeHeader}>
+                <View>
+                  <Text style={styles.greeting}>
+                    {getGreeting()}, {profile?.full_name?.split(" ")[0] || "User"}!
+                  </Text>
+                  <ModernBadge variant="info" size="sm" animated={true} style={styles.userBadge}>
+                    {getUserTypeDisplay(profile?.user_type)}
                   </ModernBadge>
-                )}
-              </TouchableOpacity>
-            </View>
-          </ThemedView>
-        </Animated.View>
-
-        <Animated.View style={[styles.carouselSection, animatedCardStyle]}>
-          <ModernCard style={styles.carousel} shadow="lg" borderRadius="lg" animated={true}>
-            <Image source={{ uri: carouselImages[currentImageIndex].url }} style={styles.carouselImage} />
-            <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.6)"]} style={styles.carouselOverlay}>
-              <View style={styles.carouselContent}>
-                <ThemedText style={styles.carouselTitle} size="lg" weight="bold">
-                  {carouselImages[currentImageIndex].title}
-                </ThemedText>
-                <ThemedText style={styles.carouselDesc} variant="muted">
-                  {carouselImages[currentImageIndex].desc}
-                </ThemedText>
-              </View>
-              <View style={styles.carouselControls}>
-                <TouchableOpacity
-                  onPress={prevImage}
-                  style={[styles.carouselBtn, { backgroundColor: theme.colors.primary }]}
+                </View>
+                <TouchableOpacity 
+                  style={styles.menuButton}
+                  onPress={() => setShowSidebar(true)}
                 >
-                  <ChevronLeft size={16} color="#FFFFFF" />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={nextImage}
-                  style={[styles.carouselBtn, { backgroundColor: theme.colors.primary }]}
-                >
-                  <ChevronRight size={16} color="#FFFFFF" />
+                  <Menu size={20} color="#3B82F6" />
                 </TouchableOpacity>
               </View>
             </LinearGradient>
-            <View style={styles.carouselDots}>
-              {carouselImages.map((_, index) => (
-                <View
-                  key={index}
-                  style={[
-                    styles.dot,
-                    { backgroundColor: index === currentImageIndex ? theme.colors.primary : theme.colors.border },
-                    index === currentImageIndex && styles.activeDot,
-                  ]}
-                />
-              ))}
-            </View>
-          </ModernCard>
+          </BlurView>
         </Animated.View>
 
-        <Animated.View style={[styles.statsSection, animatedCardStyle]}>
-          <View style={styles.statsRow}>
-            <ModernCard style={styles.statCard} shadow="md" animated={true}>
-              <View style={[styles.statIcon, { backgroundColor: theme.colors.warning }]}>
-                <MapPin size={14} color="#FFFFFF" />
-              </View>
-              <ThemedText style={styles.statNumber} weight="bold">
-                {stats.myIssues}
-              </ThemedText>
-              <ThemedText style={styles.statLabel} variant="muted" size="xs">
-                Issues
-              </ThemedText>
-            </ModernCard>
-
-            <ModernCard style={styles.statCard} shadow="md" animated={true}>
-              <View style={[styles.statIcon, { backgroundColor: theme.colors.success }]}>
-                <CheckCircle size={14} color="#FFFFFF" />
-              </View>
-              <ThemedText style={styles.statNumber} weight="bold">
-                {stats.resolvedIssues}
-              </ThemedText>
-              <ThemedText style={styles.statLabel} variant="muted" size="xs">
-                Resolved
-              </ThemedText>
-            </ModernCard>
-
-            <ModernCard style={styles.statCard} shadow="md" animated={true}>
-              <View style={[styles.statIcon, { backgroundColor: theme.colors.primary }]}>
-                <Trophy size={14} color="#FFFFFF" />
-              </View>
-              <ThemedText style={styles.statNumber} weight="bold">
-                #{stats.rank}
-              </ThemedText>
-              <ThemedText style={styles.statLabel} variant="muted" size="xs">
-                Rank
-              </ThemedText>
-            </ModernCard>
-
-            <ModernCard style={styles.statCard} shadow="md" animated={true}>
-              <View style={[styles.statIcon, { backgroundColor: "#8B5CF6" }]}>
-                <Star size={14} color="#FFFFFF" />
-              </View>
-              <ThemedText style={styles.statNumber} weight="bold">
-                {stats.points}
-              </ThemedText>
-              <ThemedText style={styles.statLabel} variant="muted" size="xs">
-                Points
-              </ThemedText>
-            </ModernCard>
-          </View>
-        </Animated.View>
-
-        <View style={styles.impactSection}>
-          <ThemedText style={styles.sectionTitle} size="lg" weight="bold">
-            Community Impact
-          </ThemedText>
-          <View style={styles.impactGrid}>
-            <ModernCard style={styles.impactCard} shadow="sm" animated={true}>
-              <CardContent>
-                <View style={styles.impactHeader}>
-                  <TrendingUp size={16} color={theme.colors.success} />
-                  <ThemedText style={styles.impactValue} weight="bold">
-                    {stats.totalIssues}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.impactLabel} size="sm" weight="semibold">
-                  Total Issues
-                </ThemedText>
-                <ThemedText style={styles.impactSub} variant="muted" size="xs">
-                  Community wide
-                </ThemedText>
-              </CardContent>
-            </ModernCard>
-
-            <ModernCard style={styles.impactCard} shadow="sm" animated={true}>
-              <CardContent>
-                <View style={styles.impactHeader}>
-                  <Zap size={16} color={theme.colors.error} />
-                  <ThemedText style={styles.impactValue} weight="bold">
-                    {stats.totalIssues > 0 ? Math.round((stats.resolvedIssues / stats.totalIssues) * 100) : 0}%
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.impactLabel} size="sm" weight="semibold">
-                  Resolution Rate
-                </ThemedText>
-                <ThemedText style={styles.impactSub} variant="muted" size="xs">
-                  This month
-                </ThemedText>
-              </CardContent>
-            </ModernCard>
-
-            <ModernCard style={styles.impactCard} shadow="sm" animated={true}>
-              <CardContent>
-                <View style={styles.impactHeader}>
-                  <Activity size={16} color={theme.colors.warning} />
-                  <ThemedText style={styles.impactValue} weight="bold">
-                    {stats.responseTime}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.impactLabel} size="sm" weight="semibold">
-                  Avg Response
-                </ThemedText>
-                <ThemedText style={styles.impactSub} variant="muted" size="xs">
-                  Time to resolve
-                </ThemedText>
-              </CardContent>
-            </ModernCard>
-          </View>
-        </View>
-
-        <View style={styles.activitySection}>
-          <View style={styles.sectionHeader}>
-            <ThemedText style={styles.sectionTitle} size="lg" weight="bold">
-              Recent Activity
-            </ThemedText>
-            <TouchableOpacity onPress={() => router.push("/user-reports")}>
-              <ThemedText style={[styles.seeAllBtn, { color: theme.colors.primary }]} size="sm" weight="semibold">
-                See all
-              </ThemedText>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.activityList}>
-            {recentActivity.slice(0, 4).map((activity, index) => (
-              <ModernCard
-                key={`${activity.type}-${activity.id}-${index}`}
-                style={styles.activityItem}
-                shadow="sm"
-                animated={true}
-              >
-                <TouchableOpacity style={styles.activityContent}>
-                  <View style={[styles.activityIcon, { backgroundColor: theme.colors.surface }]}>
-                    <Text style={styles.activityEmoji}>{activity.icon}</Text>
-                  </View>
-                  <View style={styles.activityText}>
-                    <ThemedText style={styles.activityTitle} size="sm" weight="semibold" numberOfLines={1}>
-                      {activity.title}
-                    </ThemedText>
-                    <ThemedText style={styles.activityTime} variant="muted" size="xs">
-                      {activity.time}
-                    </ThemedText>
-                  </View>
-                  <ModernBadge variant={getStatusVariant(activity.status)} size="sm" style={styles.activityStatus}>
-                    {activity.status}
-                  </ModernBadge>
-                </TouchableOpacity>
-              </ModernCard>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.actionsSection}>
-          <ThemedText style={styles.sectionTitle} size="lg" weight="bold">
-            Quick Actions
-          </ThemedText>
-          <View style={styles.actionsGrid}>
+        {/* Quick Actions */}
+        <Animated.View style={[styles.quickActionsSection, animatedCardStyle]}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <View style={styles.quickActionsGrid}>
             {[
-              { icon: MapPin, label: "Report", color: theme.colors.error },
-              { icon: TrendingUp, label: "Analytics", color: theme.colors.warning },
-              { icon: Users, label: "Community", color: theme.colors.success },
-              { icon: MessageSquare, label: "Messages", color: theme.colors.primary },
+              { icon: MapPin, label: "Report Issue", color: "#EF4444", route: "/(tabs)/report" },
+              { icon: BarChart3, label: "Analytics", color: "#8B5CF6", route: "/(tabs)/heatmap" },
+              { icon: Trophy, label: "Leaderboard", color: "#F59E0B", route: "/(tabs)/leaderboard" },
+              { icon: FileText, label: "My Reports", color: "#10B981", route: "/user-reports" },
             ].map((action, index) => {
               const IconComponent = action.icon
               return (
-                <ModernCard key={index} style={styles.actionCard} shadow="md" animated={true}>
-                  <TouchableOpacity style={styles.actionContent}>
-                    <View style={[styles.actionIcon, { backgroundColor: action.color }]}>
-                      <IconComponent size={16} color="#FFFFFF" />
+                <TouchableOpacity
+                  key={index}
+                  style={styles.quickActionCard}
+                  onPress={() => router.push(action.route)}
+                  activeOpacity={0.7}
+                >
+                  <BlurView intensity={40} tint="light" style={styles.quickActionBlur}>
+                    <View style={[styles.quickActionIcon, { backgroundColor: action.color }]}>
+                      <IconComponent size={20} color="#FFFFFF" />
                     </View>
-                    <ThemedText style={styles.actionLabel} size="xs" weight="semibold">
-                      {action.label}
-                    </ThemedText>
-                  </TouchableOpacity>
-                </ModernCard>
+                    <Text style={styles.quickActionLabel}>{action.label}</Text>
+                  </BlurView>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+        </Animated.View>
+
+        {/* Photo Carousel */}
+        <Animated.View style={[styles.carouselSection, animatedCardStyle]}>
+          <BlurView intensity={40} tint="light" style={styles.carouselBlur}>
+            <View style={styles.carousel}>
+              <Image source={{ uri: carouselImages[currentImageIndex].url }} style={styles.carouselImage} />
+              <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.6)"]} style={styles.carouselOverlay}>
+                <View style={styles.carouselContent}>
+                  <Text style={styles.carouselTitle}>
+                    {carouselImages[currentImageIndex].title}
+                  </Text>
+                  <Text style={styles.carouselDesc}>
+                    {carouselImages[currentImageIndex].desc}
+                  </Text>
+                </View>
+              </LinearGradient>
+              <View style={styles.carouselDots}>
+                {carouselImages.map((_, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.dot,
+                      { backgroundColor: index === currentImageIndex ? "#3B82F6" : "rgba(255,255,255,0.5)" },
+                      index === currentImageIndex && styles.activeDot,
+                    ]}
+                  />
+                ))}
+              </View>
+            </View>
+          </BlurView>
+        </Animated.View>
+
+        {/* Stats Section */}
+        <Animated.View style={[styles.statsSection, animatedCardStyle]}>
+          <Text style={styles.sectionTitle}>Your Impact</Text>
+          <View style={styles.statsRow}>
+            {[
+              { icon: MapPin, value: stats.myIssues, label: "Issues", color: "#EF4444" },
+              { icon: CheckCircle, value: stats.resolvedIssues, label: "Resolved", color: "#10B981" },
+              { icon: Trophy, value: `#${stats.rank}`, label: "Rank", color: "#3B82F6" },
+              { icon: Star, value: stats.points, label: "Points", color: "#8B5CF6" },
+            ].map((stat, index) => {
+              const IconComponent = stat.icon
+              return (
+                <BlurView key={index} intensity={40} tint="light" style={styles.statCard}>
+                  <View style={[styles.statIcon, { backgroundColor: stat.color }]}>
+                    <IconComponent size={16} color="#FFFFFF" />
+                  </View>
+                  <Text style={styles.statNumber}>{stat.value}</Text>
+                  <Text style={styles.statLabel}>{stat.label}</Text>
+                </BlurView>
+              )
+            })}
+          </View>
+        </Animated.View>
+
+        {/* Community Impact */}
+        <View style={styles.impactSection}>
+          <Text style={styles.sectionTitle}>Community Impact</Text>
+          <View style={styles.impactGrid}>
+            {[
+              { icon: TrendingUp, value: stats.totalIssues, label: "Total Issues", sub: "Community wide", color: "#10B981" },
+              { icon: Activity, value: `${stats.totalIssues > 0 ? Math.round((stats.resolvedIssues / stats.totalIssues) * 100) : 0}%`, label: "Resolution Rate", sub: "This month", color: "#3B82F6" },
+              { icon: Users, value: stats.responseTime, label: "Avg Response", sub: "Time to resolve", color: "#F59E0B" },
+            ].map((impact, index) => {
+              const IconComponent = impact.icon
+              return (
+                <BlurView key={index} intensity={40} tint="light" style={styles.impactCard}>
+                  <View style={styles.impactHeader}>
+                    <IconComponent size={18} color={impact.color} />
+                    <Text style={styles.impactValue}>{impact.value}</Text>
+                  </View>
+                  <Text style={styles.impactLabel}>{impact.label}</Text>
+                  <Text style={styles.impactSub}>{impact.sub}</Text>
+                </BlurView>
               )
             })}
           </View>
         </View>
 
+        {/* Recent Activity */}
+        <View style={styles.activitySection}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Activity</Text>
+            <TouchableOpacity onPress={() => router.push("/user-reports")}>
+              <Text style={styles.seeAllBtn}>See all</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.activityList}>
+            {recentActivity.slice(0, 4).map((activity, index) => (
+              <BlurView
+                key={`${activity.type}-${activity.id}-${index}`}
+                intensity={40}
+                tint="light"
+                style={styles.activityItem}
+              >
+                <View style={styles.activityContent}>
+                  <View style={styles.activityIcon}>
+                    <Text style={styles.activityEmoji}>{activity.icon}</Text>
+                  </View>
+                  <View style={styles.activityText}>
+                    <Text style={styles.activityTitle} numberOfLines={1}>{activity.title}</Text>
+                    <Text style={styles.activityTime}>{activity.time}</Text>
+                  </View>
+                  <ModernBadge variant={getStatusVariant(activity.status)} size="sm" style={styles.activityStatus}>
+                    {activity.status}
+                  </ModernBadge>
+                </View>
+              </BlurView>
+            ))}
+          </View>
+        </View>
+
         {profile?.user_type === "tender" && (
           <View style={styles.contractorSection}>
-            <ThemedText style={styles.sectionTitle} size="lg" weight="bold">
-              Contractor Hub
-            </ThemedText>
+            <Text style={styles.sectionTitle}>Contractor Hub</Text>
             <View style={styles.contractorCards}>
-              <ModernCard style={styles.contractorCard} shadow="lg" animated={true}>
-                <CardContent style={styles.contractorContent}>
-                  <View style={[styles.contractorIcon, { backgroundColor: theme.colors.primary }]}>
-                    <Target size={18} color="#FFFFFF" />
+              <BlurView intensity={40} tint="light" style={styles.contractorCard}>
+                <View style={styles.contractorContent}>
+                  <View style={[styles.contractorIcon, { backgroundColor: "#3B82F6" }]}>
+                    <FileText size={18} color="#FFFFFF" />
                   </View>
-                  <ThemedText style={styles.contractorNumber} size="xl" weight="bold">
-                    {stats.activeTenders}
-                  </ThemedText>
-                  <ThemedText style={styles.contractorLabel} variant="muted" size="sm">
-                    Active Tenders
-                  </ThemedText>
-                </CardContent>
-              </ModernCard>
+                  <Text style={styles.contractorNumber}>{stats.activeTenders}</Text>
+                  <Text style={styles.contractorLabel}>Active Tenders</Text>
+                </View>
+              </BlurView>
 
-              <ModernCard style={styles.contractorCard} shadow="lg" animated={true}>
-                <CardContent style={styles.contractorContent}>
-                  <View style={[styles.contractorIcon, { backgroundColor: theme.colors.success }]}>
-                    <Award size={18} color="#FFFFFF" />
+              <BlurView intensity={40} tint="light" style={styles.contractorCard}>
+                <View style={styles.contractorContent}>
+                  <View style={[styles.contractorIcon, { backgroundColor: "#10B981" }]}>
+                    <CheckCircle size={18} color="#FFFFFF" />
                   </View>
-                  <ThemedText style={styles.contractorNumber} size="xl" weight="bold">
-                    {stats.myBids}
-                  </ThemedText>
-                  <ThemedText style={styles.contractorLabel} variant="muted" size="sm">
-                    My Bids
-                  </ThemedText>
-                </CardContent>
-              </ModernCard>
+                  <Text style={styles.contractorNumber}>{stats.myBids}</Text>
+                  <Text style={styles.contractorLabel}>My Bids</Text>
+                </View>
+              </BlurView>
             </View>
           </View>
         )}
 
         <View style={{ height: 30 }} />
-      </ThemedScrollView>
-    </ThemedSafeArea>
+      </ScrollView>
+
+      <ModernSidebar visible={showSidebar} onClose={() => setShowSidebar(false)} />
+    </View>
   )
 }
 
@@ -655,6 +572,17 @@ const getUserTypeDisplay = (userType) => {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+  },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   scrollView: {
     flex: 1,
   },
@@ -662,6 +590,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: '#F8FAFC',
   },
   loadingSpinner: {
     width: 48,
@@ -670,49 +599,93 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: '#FFFFFF',
   },
   loadingText: {
     fontSize: 14,
     fontWeight: "500",
+    color: '#6B7280',
   },
-  header: {
-    paddingTop: 50,
+  welcomeSection: {
     paddingHorizontal: 20,
+    paddingTop: 20,
     paddingBottom: 16,
   },
-  headerTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+  welcomeCard: {
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  welcomeContent: {
+    padding: 20,
+    borderRadius: 20,
+  },
+  welcomeHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   greeting: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#111827',
     marginBottom: 8,
   },
   userBadge: {
     alignSelf: "flex-start",
   },
-  notificationBtn: {
-    position: "relative",
-    padding: 12,
-    borderRadius: 12,
+  menuButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  notificationDot: {
-    position: "absolute",
-    top: -2,
-    right: -2,
+  quickActionsSection: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  quickActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  quickActionCard: {
+    flex: 1,
+    minWidth: '45%',
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  quickActionBlur: {
+    padding: 12,
+    alignItems: 'center',
+    borderRadius: 16,
+  },
+  quickActionIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  quickActionLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#374151',
+    textAlign: 'center',
   },
   carouselSection: {
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
+  carouselBlur: {
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
   carousel: {
     height: 200,
-    borderRadius: 16,
+    borderRadius: 20,
     overflow: "hidden",
   },
   carouselImage: {
@@ -734,20 +707,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   carouselTitle: {
+    fontSize: 18,
+    fontWeight: '700',
     color: "#FFFFFF",
     marginBottom: 4,
   },
   carouselDesc: {
+    fontSize: 14,
     color: "rgba(255,255,255,0.9)",
-  },
-  carouselControls: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
-  },
-  carouselBtn: {
-    padding: 8,
-    borderRadius: 8,
   },
   carouselDots: {
     position: "absolute",
@@ -768,14 +735,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: 16,
+  },
   statsRow: {
     flexDirection: "row",
     gap: 12,
   },
   statCard: {
     flex: 1,
-    padding: 16,
+    padding: 12,
     alignItems: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   statIcon: {
     width: 32,
@@ -786,17 +762,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   statNumber: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#111827',
     marginBottom: 2,
   },
   statLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    fontWeight: '500',
     textAlign: "center",
   },
   impactSection: {
     paddingHorizontal: 20,
     paddingBottom: 20,
-  },
-  sectionTitle: {
-    marginBottom: 16,
   },
   impactGrid: {
     flexDirection: "row",
@@ -804,6 +783,10 @@ const styles = StyleSheet.create({
   },
   impactCard: {
     flex: 1,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   impactHeader: {
     flexDirection: "row",
@@ -813,12 +796,18 @@ const styles = StyleSheet.create({
   },
   impactValue: {
     fontSize: 16,
+    fontWeight: '700',
+    color: '#111827',
   },
   impactLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
     marginBottom: 4,
   },
   impactSub: {
     fontSize: 10,
+    color: '#9CA3AF',
   },
   activitySection: {
     paddingHorizontal: 20,
@@ -832,12 +821,16 @@ const styles = StyleSheet.create({
   },
   seeAllBtn: {
     fontSize: 12,
+    color: '#3B82F6',
+    fontWeight: '600',
   },
   activityList: {
     gap: 12,
   },
   activityItem: {
-    padding: 0,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   activityContent: {
     flexDirection: "row",
@@ -845,54 +838,32 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   activityIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
+    backgroundColor: '#F3F4F6',
   },
   activityEmoji: {
-    fontSize: 16,
+    fontSize: 14,
   },
   activityText: {
     flex: 1,
   },
   activityTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111827',
     marginBottom: 2,
   },
   activityTime: {
     fontSize: 11,
+    color: '#9CA3AF',
   },
   activityStatus: {
     marginLeft: 8,
-  },
-  actionsSection: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  actionsGrid: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  actionCard: {
-    flex: 1,
-    padding: 0,
-  },
-  actionContent: {
-    padding: 16,
-    alignItems: "center",
-  },
-  actionIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  actionLabel: {
-    textAlign: "center",
   },
   contractorSection: {
     paddingHorizontal: 20,
@@ -904,6 +875,9 @@ const styles = StyleSheet.create({
   },
   contractorCard: {
     flex: 1,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   contractorContent: {
     alignItems: "center",
@@ -918,9 +892,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   contractorNumber: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
     marginBottom: 4,
   },
   contractorLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    fontWeight: '500',
     textAlign: "center",
   },
 })

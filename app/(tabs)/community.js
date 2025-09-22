@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Share as RNShare } from "react-native";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 
 const handleShare = async (item) => {
   try {
@@ -392,14 +394,19 @@ export default function CommunityScreen() {
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        style={styles.backgroundGradient}
+      />
+      
       {/* Header */}
-      <View style={styles.header}>
+      <BlurView intensity={20} tint="light" style={styles.header}>
         <Text style={styles.title}>Community Feed</Text>
         <Text style={styles.subtitle}>Stay connected with your community</Text>
-      </View>
+      </BlurView>
 
       {/* Search and Filters */}
-      <View style={styles.searchSection}>
+      <BlurView intensity={40} tint="light" style={styles.searchSection}>
         <View style={styles.searchContainer}>
           <Search size={20} color="#6B7280" />
           <TextInput
@@ -415,11 +422,11 @@ export default function CommunityScreen() {
         >
           <Filter size={20} color="#1E40AF" />
         </TouchableOpacity>
-      </View>
+      </BlurView>
 
       {/* Filters */}
       {showFilters && (
-        <View style={styles.filtersContainer}>
+        <BlurView intensity={40} tint="light" style={styles.filtersContainer}>
           {/* Type Filter */}
           <View style={styles.filterSection}>
             <Text style={styles.filterTitle}>Type</Text>
@@ -508,7 +515,7 @@ export default function CommunityScreen() {
               </View>
             </ScrollView>
           </View>
-        </View>
+        </BlurView>
       )}
 
       {/* Feed */}
@@ -545,11 +552,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F8FAFC',
   },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   header: {
-    backgroundColor: '#FFFFFF',
     paddingHorizontal: 20,
-    paddingTop: 60,
     paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
   },
   title: {
     fontSize: 24,
@@ -573,11 +587,11 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 12,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   searchInput: {
     flex: 1,
@@ -587,7 +601,7 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
   filterButton: {
-    width: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
     height: 40,
     backgroundColor: '#F0F9FF',
     borderRadius: 12,
@@ -596,7 +610,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BFDBFE',
   },
-  filtersContainer: {
     backgroundColor: '#FFFFFF',
     paddingVertical: 16,
     marginBottom: 8,
@@ -630,6 +643,7 @@ const styles = StyleSheet.create({
   filterChipActive: {
     backgroundColor: '#F0F9FF',
     borderColor: '#1E40AF',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   filterIcon: {
     fontSize: 12,
@@ -676,14 +690,17 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   feedCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   feedHeader: {
     flexDirection: 'row',

@@ -7,6 +7,8 @@ import { createIssue, getCurrentUser, updateUserPoints } from '../../lib/supabas
 import { uploadMultipleImages } from '../../lib/cloudinary';
 import { useTranslation } from 'react-i18next';
 import LocationSelector from '../../components/LocationSelector';
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 
 export default function ReportScreen() {
     const { t } = useTranslation();
@@ -199,15 +201,21 @@ export default function ReportScreen() {
     };
 
     return (
-        <ScrollView style={styles.container}>
-            <View style={styles.header}>
+        <View style={styles.container}>
+            <LinearGradient
+                colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+                style={styles.backgroundGradient}
+            />
+            
+            <ScrollView style={styles.scrollView}>
+            <BlurView intensity={20} tint="light" style={styles.header}>
                 <Text style={styles.title}>Report an Issue</Text>
                 <Text style={styles.subtitle}>Help improve your community by reporting civic issues</Text>
-            </View>
+            </BlurView>
 
             <View style={styles.form}>
                 {/* Issue Title */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Issue Title *</Text>
                     <TextInput
                         style={styles.input}
@@ -215,10 +223,10 @@ export default function ReportScreen() {
                         value={formData.title}
                         onChangeText={(text) => setFormData({ ...formData, title: text })}
                     />
-                </View>
+                </BlurView>
 
                 {/* Category Selection */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Category *</Text>
                     <View style={styles.categoryGrid}>
                         {categories.map((category) => (
@@ -243,10 +251,10 @@ export default function ReportScreen() {
                             </TouchableOpacity>
                         ))}
                     </View>
-                </View>
+                </BlurView>
 
                 {/* Priority Level */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Priority Level</Text>
                     <View style={styles.priorityContainer}>
                         {priorities.map((priority) => (
@@ -278,10 +286,10 @@ export default function ReportScreen() {
                             </TouchableOpacity>
                         ))}
                     </View>
-                </View>
+                </BlurView>
 
                 {/* Description */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Detailed Description *</Text>
                     <TextInput
                         style={[styles.input, styles.textArea]}
@@ -291,10 +299,10 @@ export default function ReportScreen() {
                         multiline
                         numberOfLines={4}
                     />
-                </View>
+                </BlurView>
 
                 {/* Location Selection */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Issue Location *</Text>
                     <View style={styles.locationContainer}>
                         <TextInput
@@ -318,10 +326,10 @@ export default function ReportScreen() {
                     <Text style={styles.locationHint}>
                         Choose your location method: use current GPS location or manually select from state/district/area
                     </Text>
-                </View>
+                </BlurView>
 
                 {/* Media Upload */}
-                <View style={styles.inputGroup}>
+                <BlurView intensity={40} tint="light" style={styles.inputGroup}>
                     <Text style={styles.label}>Add Photos</Text>
                     <Text style={styles.mediaHint}>Photos help officials understand and resolve issues faster</Text>
                     <View style={styles.mediaContainer}>
@@ -350,21 +358,23 @@ export default function ReportScreen() {
                             ))}
                         </ScrollView>
                     )}
-                </View>
+                </BlurView>
 
                 {/* Submit Button */}
-                <TouchableOpacity
-                    style={[styles.submitButton, loading && styles.submitButtonDisabled]}
-                    onPress={submitReport}
-                    disabled={loading}
-                >
-                    <Send size={20} color="#FFFFFF" />
-                    <Text style={styles.submitButtonText}>
-                        {loading ? 'Submitting...' : 'Submit Report'}
-                    </Text>
-                </TouchableOpacity>
+                <BlurView intensity={40} tint="light" style={styles.submitSection}>
+                    <TouchableOpacity
+                        style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+                        onPress={submitReport}
+                        disabled={loading}
+                    >
+                        <Send size={20} color="#FFFFFF" />
+                        <Text style={styles.submitButtonText}>
+                            {loading ? 'Submitting...' : 'Submit Report'}
+                        </Text>
+                    </TouchableOpacity>
+                </BlurView>
 
-                <View style={styles.infoSection}>
+                <BlurView intensity={40} tint="light" style={styles.infoSection}>
                     <Text style={styles.infoTitle}>What happens next?</Text>
                     <Text style={styles.infoText}>
                         • Your report will be automatically routed to the area administrator{'\n'}
@@ -373,7 +383,7 @@ export default function ReportScreen() {
                         • You'll receive updates throughout the resolution process{'\n'}
                         • You earn points for contributing to your community
                     </Text>
-                </View>
+                </BlurView>
             </View>
 
             {/* Location Selection Modal */}
@@ -384,7 +394,8 @@ export default function ReportScreen() {
                 title="Select Issue Location"
                 allowCurrentLocation={true}
             />
-        </ScrollView>
+            </ScrollView>
+        </View>
     );
 }
 
@@ -393,11 +404,21 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F8FAFC',
     },
+    backgroundGradient: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+    },
+    scrollView: {
+        flex: 1,
+    },
     header: {
-        backgroundColor: '#FFFFFF',
         paddingHorizontal: 20,
-        paddingTop: 60,
         paddingBottom: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(59, 130, 246, 0.1)',
     },
     title: {
         fontSize: 24,
@@ -414,6 +435,10 @@ const styles = StyleSheet.create({
     },
     inputGroup: {
         marginBottom: 24,
+        borderRadius: 16,
+        padding: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(59, 130, 246, 0.1)',
     },
     label: {
         fontSize: 16,
@@ -422,9 +447,9 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     input: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: 'rgba(59, 130, 246, 0.2)',
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
@@ -447,13 +472,13 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderWidth: 2,
         borderRadius: 12,
-        borderColor: '#E5E7EB',
-        backgroundColor: '#FFFFFF',
+        borderColor: 'rgba(59, 130, 246, 0.2)',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
         alignItems: 'center',
         gap: 8,
     },
     categoryButtonActive: {
-        backgroundColor: '#F0F9FF',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
     },
     categoryIcon: {
         fontSize: 24,
@@ -472,7 +497,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: 'rgba(59, 130, 246, 0.2)',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
     },
     priorityButtonActive: {
         borderColor: 'transparent',
@@ -500,13 +526,13 @@ const styles = StyleSheet.create({
     },
     locationInput: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: 'rgba(249, 250, 251, 0.8)',
         color: '#6B7280',
     },
     locationButton: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: 'rgba(59, 130, 246, 0.2)',
         borderRadius: 12,
         width: 48,
         height: 48,
@@ -546,7 +572,7 @@ const styles = StyleSheet.create({
     },
     mediaButton: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'rgba(255, 255, 255, 0.8)',
         borderWidth: 2,
         borderColor: '#1E40AF',
         borderStyle: 'dashed',
@@ -566,6 +592,13 @@ const styles = StyleSheet.create({
     imageContainer: {
         position: 'relative',
         marginRight: 12,
+    },
+    submitSection: {
+        borderRadius: 16,
+        padding: 20,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: 'rgba(59, 130, 246, 0.1)',
     },
     previewImage: {
         width: 80,
@@ -591,7 +624,6 @@ const styles = StyleSheet.create({
         paddingVertical: 16,
         borderRadius: 12,
         gap: 8,
-        marginTop: 20,
         shadowColor: '#1E40AF',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
@@ -607,12 +639,11 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     infoSection: {
-        backgroundColor: '#F0F9FF',
-        padding: 16,
+        padding: 20,
         borderRadius: 12,
-        marginTop: 20,
+        marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#BFDBFE',
+        borderColor: 'rgba(59, 130, 246, 0.1)',
     },
     infoTitle: {
         fontSize: 14,

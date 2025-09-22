@@ -22,12 +22,15 @@ import {
   ListIcon,
   BarChart3,
 } from 'lucide-react-native';
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import {
   getIssues,
   getCurrentUser,
   getUserProfile,
   signOut,
 } from '../../lib/supabase';
+import ModernHeader from '../../components/navigation/ModernHeader';
 
 export default function AdminHome() {
   const router = useRouter();
@@ -180,12 +183,18 @@ export default function AdminHome() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ paddingBottom: 24 }}
-    >
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        style={styles.backgroundGradient}
+      />
+      
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
       {/* Header */}
-      <View style={styles.header}>
+      <BlurView intensity={20} tint="light" style={styles.header}>
         <View style={styles.headerContent}>
           <View style={styles.adminBadge}>
             <Shield size={16} color="#FFFFFF" />
@@ -200,68 +209,76 @@ export default function AdminHome() {
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <LogOut size={20} color="#EF4444" />
         </TouchableOpacity>
-      </View>
+      </BlurView>
 
       {/* Quick Stats */}
-      <View style={styles.statsSection}>
+      <BlurView intensity={40} tint="light" style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Quick Overview</Text>
         <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <Activity size={24} color="#EF4444" />
             <Text style={styles.statNumber}>{issueCounts.total}</Text>
             <Text style={styles.statLabel}>Total Issues</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <Activity size={24} color="#F59E0B" />
             <Text style={styles.statNumber}>{issueCounts.pending}</Text>
             <Text style={styles.statLabel}>Pending</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <Activity size={24} color="#1E40AF" />
             <Text style={styles.statNumber}>{issueCounts.inProgress}</Text>
             <Text style={styles.statLabel}>In Progress</Text>
-          </View>
-          <View style={styles.statCard}>
+          </BlurView>
+          <BlurView intensity={20} tint="light" style={styles.statCard}>
             <Activity size={24} color="#10B981" />
             <Text style={styles.statNumber}>{issueCounts.resolved}</Text>
             <Text style={styles.statLabel}>Resolved</Text>
-          </View>
+          </BlurView>
         </View>
-      </View>
+      </BlurView>
 
       {/* Admin Menu */}
-      <View style={styles.menuSection}>
+      <BlurView intensity={40} tint="light" style={styles.menuSection}>
         <Text style={styles.sectionTitle}>Administration Tools</Text>
         <View style={styles.menuGrid}>
           {adminMenuItems.map((item) => {
             const IconComponent = item.icon;
             return (
-              <TouchableOpacity
+              <BlurView
                 key={item.id}
+                intensity={20}
+                tint="light"
                 style={styles.menuItem}
-                onPress={() => router.push(item.route)}
               >
-                <View
-                  style={[
-                    styles.menuIcon,
-                    { backgroundColor: item.color + '20' },
-                  ]}
+                <TouchableOpacity
+                  style={styles.menuItemContent}
+                  onPress={() => router.push(item.route)}
+                  activeOpacity={0.7}
                 >
-                  <IconComponent size={24} color={item.color} />
-                </View>
-                <View style={styles.menuContent}>
-                  <Text style={styles.menuTitle}>{item.title}</Text>
-                  <Text style={styles.menuDescription}>{item.description}</Text>
-                </View>
-                <View style={styles.menuArrow}>
-                  <Text style={styles.arrowText}>›</Text>
-                </View>
-              </TouchableOpacity>
+                  <View
+                    style={[
+                      styles.menuIcon,
+                      { backgroundColor: item.color + '20' },
+                    ]}
+                  >
+                    <IconComponent size={24} color={item.color} />
+                  </View>
+                  <View style={styles.menuContent}>
+                    <Text style={styles.menuTitle}>{item.title}</Text>
+                    <Text style={styles.menuDescription}>{item.description}</Text>
+                  </View>
+                  <View style={styles.menuArrow}>
+                    <Text style={styles.arrowText}>›</Text>
+                  </View>
+                </TouchableOpacity>
+              </BlurView>
             );
           })}
         </View>
-      </View>
-    </ScrollView>
+      </BlurView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -269,6 +286,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
+  },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  scrollView: {
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,
@@ -283,18 +310,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   header: {
-    backgroundColor: '#FFFFFF',
-    paddingTop: 60,
     paddingBottom: 24,
     paddingHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
   },
   headerContent: {
     flex: 1,
@@ -333,15 +355,11 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   statsSection: {
-    backgroundColor: '#FFFFFF',
     margin: 20,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   sectionTitle: {
     fontSize: 18,
@@ -357,12 +375,11 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: '#F9FAFB',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   statNumber: {
     fontSize: 24,
@@ -378,25 +395,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   menuSection: {
-    backgroundColor: '#FFFFFF',
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   menuGrid: {
     gap: 4,
   },
   menuItem: {
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+  },
+  menuItemContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingHorizontal: 4,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
   },
