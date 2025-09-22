@@ -10,6 +10,7 @@ import {
   getAreaSuperAdminDashboard,
   signOut 
 } from '../../lib/supabase';
+import ModernNavbar from '../../components/navigation/ModernNavbar';
 
 export default function AreaSuperAdminHome() {
   const router = useRouter();
@@ -187,6 +188,10 @@ export default function AreaSuperAdminHome() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <LinearGradient
+          colors={['rgba(59, 130, 246, 0.1)', 'rgba(147, 197, 253, 0.05)']}
+          style={styles.loadingGradient}
+        />
         <Activity size={32} color="#1E40AF" />
         <Text style={styles.loadingText}>Loading area super admin panel...</Text>
       </View>
@@ -195,8 +200,20 @@ export default function AreaSuperAdminHome() {
 
   return (
     <View style={styles.container}>
+      <ModernNavbar 
+        title="Area Control Panel"
+        showMenu={false}
+        showNotifications={true}
+        showProfile={true}
+        rightActions={[
+          {
+            icon: <LogOut size={20} color="#FFFFFF" />,
+            onPress: handleLogout
+          }
+        ]}
+      />
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        colors={['rgba(59, 130, 246, 0.08)', 'rgba(147, 197, 253, 0.03)', 'rgba(255, 255, 255, 0.9)']}
         style={styles.backgroundGradient}
       />
       
@@ -204,50 +221,36 @@ export default function AreaSuperAdminHome() {
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-      {/* Header */}
-      <BlurView intensity={20} tint="light" style={styles.header}>
-        <View style={styles.headerContent}>
-          <View style={styles.adminBadge}>
-            <Shield size={16} color="#FFFFFF" />
-            <Text style={styles.adminBadgeText}>AREA SUPER ADMIN</Text>
-          </View>
-          <Text style={styles.title}>Area Control Panel</Text>
-          <Text style={styles.subtitle}>
-            Welcome, {profile?.full_name || profile?.first_name || 'Super Administrator'}
-          </Text>
-          {profile?.assigned_area_id && (
-            <View style={styles.areaBadge}>
-              <MapPin size={14} color="#1E40AF" />
-              <Text style={styles.areaText}>Managing Area Zone</Text>
-            </View>
-          )}
-        </View>
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <LogOut size={20} color="#EF4444" />
-        </TouchableOpacity>
-      </BlurView>
 
       {/* Quick Stats */}
-      <BlurView intensity={40} tint="light" style={styles.statsSection}>
+      <BlurView intensity={60} tint="light" style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Area Overview</Text>
         <View style={styles.statsGrid}>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <AlertTriangle size={24} color="#EF4444" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.statIcon}>
+              <AlertTriangle size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{stats.totalIssues}</Text>
             <Text style={styles.statLabel}>Total Issues</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Clock size={24} color="#F59E0B" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.statIcon}>
+              <Clock size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{stats.pendingReview}</Text>
             <Text style={styles.statLabel}>Pending Review</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Building size={24} color="#8B5CF6" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#8B5CF6', '#7C3AED']} style={styles.statIcon}>
+              <Building size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{stats.assignedToDepartments}</Text>
             <Text style={styles.statLabel}>Assigned</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <CheckCircle size={24} color="#10B981" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#10B981', '#059669']} style={styles.statIcon}>
+              <CheckCircle size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{stats.resolved}</Text>
             <Text style={styles.statLabel}>Resolved</Text>
           </BlurView>
@@ -255,16 +258,20 @@ export default function AreaSuperAdminHome() {
       </BlurView>
 
       {/* Performance Metrics */}
-      <BlurView intensity={40} tint="light" style={styles.performanceSection}>
+      <BlurView intensity={60} tint="light" style={styles.performanceSection}>
         <Text style={styles.sectionTitle}>Performance Metrics</Text>
         <View style={styles.performanceGrid}>
-          <BlurView intensity={20} tint="light" style={styles.performanceCard}>
-            <TrendingUp size={20} color="#10B981" />
+          <BlurView intensity={30} tint="light" style={styles.performanceCard}>
+            <LinearGradient colors={['#10B981', '#059669']} style={styles.performanceIcon}>
+              <TrendingUp size={18} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.performanceValue}>{stats.avgResolutionTime}</Text>
             <Text style={styles.performanceLabel}>Avg Resolution Time</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.performanceCard}>
-            <Users size={20} color="#8B5CF6" />
+          <BlurView intensity={30} tint="light" style={styles.performanceCard}>
+            <LinearGradient colors={['#8B5CF6', '#7C3AED']} style={styles.performanceIcon}>
+              <Users size={18} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.performanceValue}>{dashboardData.departments.length}</Text>
             <Text style={styles.performanceLabel}>Active Departments</Text>
           </BlurView>
@@ -272,7 +279,7 @@ export default function AreaSuperAdminHome() {
       </BlurView>
 
       {/* Admin Menu */}
-      <BlurView intensity={40} tint="light" style={styles.menuSection}>
+      <BlurView intensity={60} tint="light" style={styles.menuSection}>
         <Text style={styles.sectionTitle}>Administration Tools</Text>
         <View style={styles.menuGrid}>
           {menuItems.map((item) => {
@@ -280,7 +287,7 @@ export default function AreaSuperAdminHome() {
             return (
               <BlurView
                 key={item.id}
-                intensity={20}
+                intensity={30}
                 tint="light"
                 style={styles.menuItem}
               >
@@ -289,9 +296,12 @@ export default function AreaSuperAdminHome() {
                   onPress={() => router.push(item.route)}
                   activeOpacity={0.7}
                 >
-                  <View style={[styles.menuIcon, { backgroundColor: item.color + '20' }]}>
-                    <IconComponent size={24} color={item.color} />
-                  </View>
+                  <LinearGradient
+                    colors={[item.color, item.color + 'CC']}
+                    style={styles.menuIcon}
+                  >
+                    <IconComponent size={24} color="#FFFFFF" />
+                  </LinearGradient>
                   <View style={styles.menuContent}>
                     <Text style={styles.menuTitle}>{item.title}</Text>
                     <Text style={styles.menuDescription}>{item.description}</Text>
@@ -327,6 +337,13 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  loadingGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   scrollView: {
     flex: 1,
   },
@@ -342,73 +359,17 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
   },
-  header: {
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  adminBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#10B981',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-    gap: 4,
-  },
-  adminBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
-    marginBottom: 8,
-  },
-  areaBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F0F9FF',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-    gap: 4,
-  },
-  areaText: {
-    fontSize: 12,
-    color: '#1E40AF',
-    fontWeight: '600',
-  },
-  logoutButton: {
-    padding: 8,
-    backgroundColor: '#FEF2F2',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
   statsSection: {
     margin: 20,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   sectionTitle: {
     fontSize: 18,
@@ -424,21 +385,38 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: '45%',
-    padding: 16,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 16,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  statIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   statNumber: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
     color: '#111827',
-    marginTop: 8,
     marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: 'center',
@@ -446,10 +424,15 @@ const styles = StyleSheet.create({
   performanceSection: {
     marginHorizontal: 20,
     marginBottom: 20,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   performanceGrid: {
     flexDirection: 'row',
@@ -457,20 +440,38 @@ const styles = StyleSheet.create({
   },
   performanceCard: {
     flex: 1,
-    padding: 16,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 16,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
-    gap: 8,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  performanceIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   performanceValue: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
     color: '#111827',
+    marginBottom: 4,
   },
   performanceLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: 'center',
@@ -478,47 +479,60 @@ const styles = StyleSheet.create({
   menuSection: {
     marginHorizontal: 20,
     marginBottom: 20,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   menuGrid: {
     gap: 4,
   },
   menuItem: {
-    borderRadius: 12,
+    borderRadius: 16,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
   },
   menuItemContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    paddingVertical: 18,
+    paddingHorizontal: 18,
   },
   menuIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   menuContent: {
     flex: 1,
   },
   menuTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 2,
   },
   menuDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#6B7280',
   },
   menuBadge: {
@@ -537,7 +551,8 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   arrowText: {
-    fontSize: 24,
+    fontSize: 28,
     color: '#9CA3AF',
+    fontWeight: '300',
   },
 });

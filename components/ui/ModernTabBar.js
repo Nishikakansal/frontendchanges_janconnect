@@ -1,9 +1,11 @@
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native"
-import { Home, MessageSquare, MapPin } from "lucide-react-native"
+import { Home, MessageSquare, MapPin, Plus } from "lucide-react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import { BlurView } from "expo-blur"
+import { useRouter } from "expo-router"
 
 export default function ModernTabBar({ state, descriptors, navigation }) {
+  const router = useRouter()
   const focusedOptions = descriptors[state.routes[state.index].key].options
 
   if (focusedOptions.tabBarVisible === false) {
@@ -12,8 +14,8 @@ export default function ModernTabBar({ state, descriptors, navigation }) {
 
   const getTabIcon = (routeName, focused) => {
     const iconProps = {
-      size: 24,
-      color: focused ? "#3B82F6" : "#9CA3AF"
+      size: 22,
+      color: focused ? "#FFFFFF" : "rgba(255, 255, 255, 0.6)"
     }
 
     switch (routeName) {
@@ -22,7 +24,7 @@ export default function ModernTabBar({ state, descriptors, navigation }) {
       case 'community':
         return <MessageSquare {...iconProps} />
       case 'report':
-        return <MapPin {...iconProps} />
+        return <Plus {...iconProps} />
       default:
         return <Home {...iconProps} />
     }
@@ -41,14 +43,19 @@ export default function ModernTabBar({ state, descriptors, navigation }) {
     }
   }
 
+  // Only show main tabs (home, community, report)
+  const mainTabs = ['index', 'community', 'report']
+  const filteredRoutes = state.routes.filter(route => mainTabs.includes(route.name))
   return (
     <View style={styles.container}>
-      <BlurView intensity={80} tint="light" style={styles.blurContainer}>
+      <BlurView intensity={100} tint="dark" style={styles.blurContainer}>
         <LinearGradient
-          colors={['rgba(255, 255, 255, 0.9)', 'rgba(248, 250, 252, 0.9)']}
+          colors={['#1E40AF', '#3B82F6']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
           style={styles.tabBar}
         >
-          {state.routes.map((route, index) => {
+          {filteredRoutes.map((route, index) => {
             const { options } = descriptors[route.key]
             const label = options.tabBarLabel !== undefined
               ? options.tabBarLabel
@@ -56,7 +63,7 @@ export default function ModernTabBar({ state, descriptors, navigation }) {
               ? options.title
               : getTabLabel(route.name)
 
-            const isFocused = state.index === index
+            const isFocused = state.routes[state.index].name === route.name
 
             const onPress = () => {
               const event = navigation.emit({
@@ -91,16 +98,19 @@ export default function ModernTabBar({ state, descriptors, navigation }) {
               >
                 <View style={[
                   styles.tabIconContainer,
-                  isFocused && styles.tabIconContainerFocused
+                  isFocused && styles.tabIconContainerFocused,
+                  route.name === 'report' && styles.reportButton
                 ]}>
                   {getTabIcon(route.name, isFocused)}
                 </View>
-                <Text style={[
-                  styles.tabLabel,
-                  isFocused && styles.tabLabelFocused
-                ]}>
-                  {label}
-                </Text>
+                {route.name !== 'report' && (
+                  <Text style={[
+                    styles.tabLabel,
+                    isFocused && styles.tabLabelFocused
+                  ]}>
+                    {label}
+                  </Text>
+                )}
               </TouchableOpacity>
             )
           })}
@@ -118,43 +128,60 @@ const styles = StyleSheet.create({
     right: 0,
   },
   blurContainer: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     overflow: 'hidden',
+    marginHorizontal: 16,
+    marginBottom: Platform.OS === 'ios' ? 20 : 16,
   },
   tabBar: {
     flexDirection: 'row',
-    paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+    paddingTop: 16,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 16,
     paddingHorizontal: 20,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 12,
+    shadowColor: "#1E40AF",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
   },
   tabButton: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   tabIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 4,
-    backgroundColor: 'transparent',
+    marginBottom: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   tabIconContainerFocused: {
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-    transform: [{ scale: 1.1 }],
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    transform: [{ scale: 1.05 }],
+  },
+  reportButton: {
+    backgroundColor: '#10B981',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    elevation: 8,
+    shadowColor: "#10B981",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
   tabLabel: {
     fontSize: 12,
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.6)',
     fontWeight: '500',
-    color: '#9CA3AF',
   },
   tabLabelFocused: {
-    color: '#3B82F6',
-    fontWeight: '700',
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
 })

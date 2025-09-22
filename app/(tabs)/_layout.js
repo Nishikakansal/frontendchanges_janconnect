@@ -3,24 +3,23 @@ import { Tabs } from "expo-router"
 import { Platform } from "react-native"
 import { Home, MapPin, MessageSquare } from "lucide-react-native"
 import { useTranslation } from "react-i18next"
-import { useNavigation } from "@react-navigation/native"
-import ModernHeader from "../../components/navigation/ModernHeader"
+import ModernNavbar from "../../components/navigation/ModernNavbar"
 import ModernTabBar from "../../components/ui/ModernTabBar"
 
 export default function TabLayout() {
   const { t } = useTranslation()
-  const navigation = useNavigation()
 
   return (
     <Tabs
       tabBar={(props) => <ModernTabBar {...props} />}
       screenOptions={{
         headerShown: true,
-        header: ({ route, options }) => (
-          <ModernHeader 
-            title={options.headerTitle || options.title || route.name} 
-            navigation={navigation}
-            showDrawer={false}
+        header: ({ route, options, navigation }) => (
+          <ModernNavbar
+            title={options.headerTitle || options.title || route.name}
+            showMenu={false}
+            showNotifications={true}
+            showProfile={true}
           />
         ),
       }}

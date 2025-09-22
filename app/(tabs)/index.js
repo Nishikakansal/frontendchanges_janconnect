@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions, RefreshControl, Alert, Image, ScrollView } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
+import { BlurView } from "expo-blur"
 import {
   MapPin,
   Users,
@@ -15,6 +16,9 @@ import {
   BarChart3,
   FileText,
   Eye,
+  Camera,
+  Heart,
+  Share2,
 } from "lucide-react-native"
 import {
   getCurrentUser,
@@ -41,8 +45,6 @@ import Animated, {
 } from "react-native-reanimated"
 
 const { width } = Dimensions.get("window")
-
-export default function HomeScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const [user, setUser] = useState(null)
@@ -64,6 +66,7 @@ export default function HomeScreen() {
     responseTime: "0 days",
   })
   const [recentActivity, setRecentActivity] = useState([])
+  const [featuredPosts, setFeaturedPosts] = useState([])
 
   const fadeAnim = useSharedValue(0)
   const slideAnim = useSharedValue(50)
@@ -140,6 +143,7 @@ export default function HomeScreen() {
         loadTendersData(currentUser.id, profileData?.user_type),
         loadNotifications(currentUser.id),
         loadLeaderboardStats(currentUser.id),
+        loadFeaturedContent(),
       ])
     } catch (error) {
       console.error("Error loading data:", error)
@@ -148,6 +152,28 @@ export default function HomeScreen() {
     }
   }
 
+  const loadFeaturedContent = async () => {
+    try {
+      const { data: posts, error } = await getPosts()
+      if (error) throw error
+      
+      // Create featured posts with enhanced data
+      const featured = (posts || []).slice(0, 3).map(post => ({
+        id: post.id,
+        title: post.content?.substring(0, 60) + "..." || "Community Update",
+        author: post.profiles?.full_name || "Community Member",
+        time: getTimeAgo(post.created_at),
+        likes: Math.floor(Math.random() * 50) + 10,
+        comments: Math.floor(Math.random() * 20) + 5,
+        image: `https://images.pexels.com/photos/${1000000 + Math.floor(Math.random() * 1000000)}/pexels-photo-${1000000 + Math.floor(Math.random() * 1000000)}.jpeg?auto=compress&cs=tinysrgb&w=300&h=200&fit=crop`,
+        category: post.category || "general"
+      }))
+      
+      setFeaturedPosts(featured)
+    } catch (error) {
+      console.error("Error loading featured content:", error)
+    }
+  }
   const loadLeaderboardStats = async (userId) => {
     try {
       const { data: leaderboardData, error } = await getLeaderboard("month")
@@ -324,6 +350,10 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <LinearGradient
+          colors={['rgba(59, 130, 246, 0.1)', 'rgba(147, 197, 253, 0.05)']}
+          style={styles.loadingGradient}
+        />
         <View style={styles.loadingSpinner}>
           <Activity size={24} color="#3B82F6" />
         </View>
@@ -335,7 +365,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        colors={['rgba(59, 130, 246, 0.08)', 'rgba(147, 197, 253, 0.03)', 'rgba(255, 255, 255, 0.9)']}
         style={styles.backgroundGradient}
       />
       
@@ -346,9 +376,9 @@ export default function HomeScreen() {
       >
         {/* Welcome Section */}
         <Animated.View style={[styles.welcomeSection, animatedHeaderStyle]}>
-          <BlurView intensity={20} tint="light" style={styles.welcomeCard}>
+          <BlurView intensity={60} tint="light" style={styles.welcomeCard}>
             <LinearGradient
-              colors={['rgba(255, 255, 255, 0.9)', 'rgba(248, 250, 252, 0.9)']}
+              colors={['rgba(255, 255, 255, 0.95)', 'rgba(248, 250, 252, 0.9)']}
               style={styles.welcomeContent}
             >
               <View style={styles.welcomeHeader}>
@@ -376,10 +406,10 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.quickActionsGrid}>
             {[
-              { icon: MapPin, label: "Report Issue", color: "#EF4444", route: "/(tabs)/report" },
-              { icon: BarChart3, label: "Analytics", color: "#8B5CF6", route: "/(tabs)/heatmap" },
-              { icon: Trophy, label: "Leaderboard", color: "#F59E0B", route: "/(tabs)/leaderboard" },
-              { icon: FileText, label: "My Reports", color: "#10B981", route: "/user-reports" },
+              { icon: MapPin, label: "Report Issue", color: "#EF4444", route: "/(tabs)/report", gradient: ['#EF4444', '#DC2626'] },
+              { icon: BarChart3, label: "Issue Map", color: "#8B5CF6", route: "/(tabs)/heatmap", gradient: ['#8B5CF6', '#7C3AED'] },
+              { icon: Trophy, label: "Leaderboard", color: "#F59E0B", route: "/(tabs)/leaderboard", gradient: ['#F59E0B', '#D97706'] },
+              { icon: FileText, label: "My Reports", color: "#10B981", route: "/user-reports", gradient: ['#10B981', '#059669'] },
             ].map((action, index) => {
               const IconComponent = action.icon
               return (
@@ -389,10 +419,13 @@ export default function HomeScreen() {
                   onPress={() => router.push(action.route)}
                   activeOpacity={0.7}
                 >
-                  <BlurView intensity={40} tint="light" style={styles.quickActionBlur}>
-                    <View style={[styles.quickActionIcon, { backgroundColor: action.color }]}>
+                  <BlurView intensity={60} tint="light" style={styles.quickActionBlur}>
+                    <LinearGradient
+                      colors={action.gradient}
+                      style={styles.quickActionIcon}
+                    >
                       <IconComponent size={20} color="#FFFFFF" />
-                    </View>
+                    </LinearGradient>
                     <Text style={styles.quickActionLabel}>{action.label}</Text>
                   </BlurView>
                 </TouchableOpacity>
@@ -403,11 +436,19 @@ export default function HomeScreen() {
 
         {/* Photo Carousel */}
         <Animated.View style={[styles.carouselSection, animatedCardStyle]}>
-          <BlurView intensity={40} tint="light" style={styles.carouselBlur}>
+          <BlurView intensity={80} tint="light" style={styles.carouselBlur}>
             <View style={styles.carousel}>
               <Image source={{ uri: carouselImages[currentImageIndex].url }} style={styles.carouselImage} />
-              <LinearGradient colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.6)"]} style={styles.carouselOverlay}>
+              <LinearGradient 
+                colors={["rgba(0,0,0,0.1)", "rgba(30, 64, 175, 0.8)"]} 
+                style={styles.carouselOverlay}
+              >
                 <View style={styles.carouselContent}>
+                  <View style={styles.carouselCategory}>
+                    <Text style={styles.carouselCategoryText}>
+                      {carouselImages[currentImageIndex].category.toUpperCase()}
+                    </Text>
+                  </View>
                   <Text style={styles.carouselTitle}>
                     {carouselImages[currentImageIndex].title}
                   </Text>
@@ -415,14 +456,23 @@ export default function HomeScreen() {
                     {carouselImages[currentImageIndex].desc}
                   </Text>
                 </View>
+                <View style={styles.carouselActions}>
+                  <TouchableOpacity style={styles.carouselButton}>
+                    <Text style={styles.carouselButtonText}>Learn More</Text>
+                  </TouchableOpacity>
+                </View>
               </LinearGradient>
               <View style={styles.carouselDots}>
                 {carouselImages.map((_, index) => (
                   <View
                     key={index}
+                    onPress={() => setCurrentImageIndex(index)}
                     style={[
                       styles.dot,
-                      { backgroundColor: index === currentImageIndex ? "#3B82F6" : "rgba(255,255,255,0.5)" },
+                      { 
+                        backgroundColor: index === currentImageIndex ? "#FFFFFF" : "rgba(255,255,255,0.4)",
+                        width: index === currentImageIndex ? 24 : 8
+                      },
                       index === currentImageIndex && styles.activeDot,
                     ]}
                   />
@@ -432,6 +482,45 @@ export default function HomeScreen() {
           </BlurView>
         </Animated.View>
 
+        {/* Featured Community Posts */}
+        <Animated.View style={[styles.featuredSection, animatedCardStyle]}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Featured Posts</Text>
+            <TouchableOpacity onPress={() => router.push("/(tabs)/community")}>
+              <Text style={styles.seeAllBtn}>See all</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.featuredScroll}>
+            <View style={styles.featuredList}>
+              {featuredPosts.map((post, index) => (
+                <BlurView key={post.id} intensity={60} tint="light" style={styles.featuredCard}>
+                  <Image source={{ uri: post.image }} style={styles.featuredImage} />
+                  <LinearGradient
+                    colors={["rgba(0,0,0,0.1)", "rgba(0,0,0,0.7)"]}
+                    style={styles.featuredOverlay}
+                  >
+                    <View style={styles.featuredContent}>
+                      <Text style={styles.featuredTitle} numberOfLines={2}>
+                        {post.title}
+                      </Text>
+                      <Text style={styles.featuredAuthor}>by {post.author}</Text>
+                    </View>
+                    <View style={styles.featuredStats}>
+                      <View style={styles.featuredStat}>
+                        <Heart size={12} color="#FFFFFF" />
+                        <Text style={styles.featuredStatText}>{post.likes}</Text>
+                      </View>
+                      <View style={styles.featuredStat}>
+                        <MessageSquare size={12} color="#FFFFFF" />
+                        <Text style={styles.featuredStatText}>{post.comments}</Text>
+                      </View>
+                    </View>
+                  </LinearGradient>
+                </BlurView>
+              ))}
+            </View>
+          </ScrollView>
+        </Animated.View>
         {/* Stats Section */}
         <Animated.View style={[styles.statsSection, animatedCardStyle]}>
           <Text style={styles.sectionTitle}>Your Impact</Text>
@@ -444,10 +533,13 @@ export default function HomeScreen() {
             ].map((stat, index) => {
               const IconComponent = stat.icon
               return (
-                <BlurView key={index} intensity={40} tint="light" style={styles.statCard}>
-                  <View style={[styles.statIcon, { backgroundColor: stat.color }]}>
+                <BlurView key={index} intensity={60} tint="light" style={styles.statCard}>
+                  <LinearGradient
+                    colors={[stat.color, stat.color + 'CC']}
+                    style={styles.statIcon}
+                  >
                     <IconComponent size={16} color="#FFFFFF" />
-                  </View>
+                  </LinearGradient>
                   <Text style={styles.statNumber}>{stat.value}</Text>
                   <Text style={styles.statLabel}>{stat.label}</Text>
                 </BlurView>
@@ -467,7 +559,7 @@ export default function HomeScreen() {
             ].map((impact, index) => {
               const IconComponent = impact.icon
               return (
-                <BlurView key={index} intensity={40} tint="light" style={styles.impactCard}>
+                <BlurView key={index} intensity={60} tint="light" style={styles.impactCard}>
                   <View style={styles.impactHeader}>
                     <IconComponent size={18} color={impact.color} />
                     <Text style={styles.impactValue}>{impact.value}</Text>
@@ -493,7 +585,7 @@ export default function HomeScreen() {
             {recentActivity.slice(0, 4).map((activity, index) => (
               <BlurView
                 key={`${activity.type}-${activity.id}-${index}`}
-                intensity={40}
+                intensity={60}
                 tint="light"
                 style={styles.activityItem}
               >
@@ -518,21 +610,27 @@ export default function HomeScreen() {
           <View style={styles.contractorSection}>
             <Text style={styles.sectionTitle}>Contractor Hub</Text>
             <View style={styles.contractorCards}>
-              <BlurView intensity={40} tint="light" style={styles.contractorCard}>
+              <BlurView intensity={60} tint="light" style={styles.contractorCard}>
                 <View style={styles.contractorContent}>
-                  <View style={[styles.contractorIcon, { backgroundColor: "#3B82F6" }]}>
+                  <LinearGradient
+                    colors={["#3B82F6", "#1E40AF"]}
+                    style={styles.contractorIcon}
+                  >
                     <FileText size={18} color="#FFFFFF" />
-                  </View>
+                  </LinearGradient>
                   <Text style={styles.contractorNumber}>{stats.activeTenders}</Text>
                   <Text style={styles.contractorLabel}>Active Tenders</Text>
                 </View>
               </BlurView>
 
-              <BlurView intensity={40} tint="light" style={styles.contractorCard}>
+              <BlurView intensity={60} tint="light" style={styles.contractorCard}>
                 <View style={styles.contractorContent}>
-                  <View style={[styles.contractorIcon, { backgroundColor: "#10B981" }]}>
+                  <LinearGradient
+                    colors={["#10B981", "#059669"]}
+                    style={styles.contractorIcon}
+                  >
                     <CheckCircle size={18} color="#FFFFFF" />
-                  </View>
+                  </LinearGradient>
                   <Text style={styles.contractorNumber}>{stats.myBids}</Text>
                   <Text style={styles.contractorLabel}>My Bids</Text>
                 </View>
@@ -583,6 +681,13 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  loadingGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   scrollView: {
     flex: 1,
   },
@@ -600,6 +705,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
     backgroundColor: '#FFFFFF',
+    elevation: 4,
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
   },
   loadingText: {
     fontSize: 14,
@@ -612,12 +722,17 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   welcomeCard: {
-    borderRadius: 20,
+    borderRadius: 24,
     overflow: 'hidden',
+    elevation: 6,
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
   },
   welcomeContent: {
-    padding: 20,
-    borderRadius: 20,
+    padding: 24,
+    borderRadius: 24,
   },
   welcomeHeader: {
     flexDirection: 'row',
@@ -625,7 +740,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   greeting: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '700',
     color: '#111827',
     marginBottom: 8,
@@ -634,12 +749,14 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   menuButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: 'rgba(59, 130, 246, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   quickActionsSection: {
     paddingHorizontal: 20,
@@ -653,24 +770,36 @@ const styles = StyleSheet.create({
   quickActionCard: {
     flex: 1,
     minWidth: '45%',
-    borderRadius: 16,
+    borderRadius: 20,
     overflow: 'hidden',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
   },
   quickActionBlur: {
-    padding: 12,
+    padding: 16,
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
   },
   quickActionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
   quickActionLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: '#374151',
     textAlign: 'center',
@@ -680,12 +809,17 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   carouselBlur: {
-    borderRadius: 20,
+    borderRadius: 24,
     overflow: 'hidden',
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
   },
   carousel: {
-    height: 200,
-    borderRadius: 20,
+    height: 220,
+    borderRadius: 24,
     overflow: "hidden",
   },
   carouselImage: {
@@ -699,37 +833,135 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    justifyContent: "space-between",
-    padding: 20,
+    justifyContent: "flex-end",
+    padding: 24,
   },
   carouselContent: {
-    flex: 1,
-    justifyContent: "center",
+    marginBottom: 16,
+  },
+  carouselCategory: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+    marginBottom: 8,
+  },
+  carouselCategoryText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 1,
   },
   carouselTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: "#FFFFFF",
-    marginBottom: 4,
+    marginBottom: 6,
   },
   carouselDesc: {
-    fontSize: 14,
+    fontSize: 15,
     color: "rgba(255,255,255,0.9)",
+    lineHeight: 20,
+  },
+  carouselActions: {
+    marginTop: 12,
+  },
+  carouselButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    alignSelf: 'flex-start',
+  },
+  carouselButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
   },
   carouselDots: {
     position: "absolute",
-    bottom: 12,
-    left: 20,
+    bottom: 16,
+    right: 24,
     flexDirection: "row",
-    gap: 6,
+    gap: 8,
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    height: 8,
+    borderRadius: 4,
+    transition: 'all 0.3s ease',
   },
   activeDot: {
-    width: 20,
+    elevation: 2,
+    shadowColor: "#FFFFFF",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
+  },
+  featuredSection: {
+    paddingBottom: 20,
+  },
+  featuredScroll: {
+    paddingLeft: 20,
+  },
+  featuredList: {
+    flexDirection: 'row',
+    gap: 16,
+    paddingRight: 20,
+  },
+  featuredCard: {
+    width: 200,
+    height: 140,
+    borderRadius: 16,
+    overflow: 'hidden',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  featuredImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  featuredOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'space-between',
+    padding: 12,
+  },
+  featuredContent: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  featuredTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  featuredAuthor: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 8,
+  },
+  featuredStats: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  featuredStat: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  featuredStatText: {
+    fontSize: 11,
+    color: '#FFFFFF',
+    fontWeight: '500',
   },
   statsSection: {
     paddingHorizontal: 20,
@@ -741,34 +973,56 @@ const styles = StyleSheet.create({
     color: '#111827',
     marginBottom: 16,
   },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+    paddingHorizontal: 20,
+  },
+  seeAllBtn: {
+    fontSize: 14,
+    color: '#3B82F6',
+    fontWeight: '600',
+  },
   statsRow: {
     flexDirection: "row",
     gap: 12,
   },
   statCard: {
     flex: 1,
-    padding: 12,
+    padding: 16,
     alignItems: "center",
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   statIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 10,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   statNumber: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     color: '#111827',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: "center",
@@ -783,10 +1037,15 @@ const styles = StyleSheet.create({
   },
   impactCard: {
     flex: 1,
-    padding: 16,
-    borderRadius: 16,
+    padding: 18,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   impactHeader: {
     flexDirection: "row",
@@ -795,71 +1054,65 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   impactValue: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     color: '#111827',
   },
   impactLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 4,
   },
   impactSub: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#9CA3AF',
   },
   activitySection: {
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  seeAllBtn: {
-    fontSize: 12,
-    color: '#3B82F6',
-    fontWeight: '600',
-  },
   activityList: {
     gap: 12,
   },
   activityItem: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
   },
   activityContent: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
+    padding: 18,
   },
   activityIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
   },
   activityEmoji: {
-    fontSize: 14,
+    fontSize: 16,
   },
   activityText: {
     flex: 1,
   },
   activityTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 2,
   },
   activityTime: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#9CA3AF',
   },
   activityStatus: {
@@ -875,30 +1128,40 @@ const styles = StyleSheet.create({
   },
   contractorCard: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   contractorContent: {
     alignItems: "center",
-    padding: 20,
+    padding: 22,
   },
   contractorIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 14,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   contractorNumber: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
     color: '#111827',
     marginBottom: 4,
   },
   contractorLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: "center",

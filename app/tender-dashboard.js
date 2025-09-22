@@ -6,6 +6,8 @@ import {
   Search, Plus, Settings, LogOut, MapPin, Calendar, User, Building, Award, TrendingUp,
   Activity, X, Camera, Upload, Users
 } from 'lucide-react-native';
+import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
 import { 
   getCurrentUser, 
   getUserProfile, 
@@ -20,6 +22,7 @@ import {
 } from '../lib/supabase';
 import * as ImagePicker from 'expo-image-picker';
 import { uploadMultipleImages } from '../lib/cloudinary';
+import ModernNavbar from '../components/navigation/ModernNavbar';
 
 export default function TenderDashboard() {
   const router = useRouter();
@@ -407,85 +410,105 @@ export default function TenderDashboard() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <LinearGradient
+          colors={['rgba(59, 130, 246, 0.1)', 'rgba(147, 197, 253, 0.05)']}
+          style={styles.loadingGradient}
+        />
         <Text style={styles.loadingText}>Loading contractor dashboard...</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView 
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Contractor Portal</Text>
-          <Text style={styles.contractorName}>
-            Welcome, {profile?.full_name || profile?.first_name || 'Contractor'}
-          </Text>
-        </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerButton}>
-            <Search size={20} color="#1E40AF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerButton}>
-            <Settings size={20} color="#1E40AF" />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.headerButton} onPress={handleLogout}>
-            <LogOut size={20} color="#EF4444" />
-          </TouchableOpacity>
-        </View>
-      </View>
+    <View style={styles.container}>
+      <ModernNavbar 
+        title="Contractor Portal"
+        showMenu={false}
+        showNotifications={true}
+        showProfile={true}
+        rightActions={[
+          {
+            icon: <Search size={20} color="#FFFFFF" />,
+            onPress: () => {}
+          },
+          {
+            icon: <Settings size={20} color="#FFFFFF" />,
+            onPress: () => {}
+          },
+          {
+            icon: <LogOut size={20} color="#FFFFFF" />,
+            onPress: handleLogout
+          }
+        ]}
+      />
+      <LinearGradient
+        colors={['rgba(59, 130, 246, 0.08)', 'rgba(147, 197, 253, 0.03)', 'rgba(255, 255, 255, 0.9)']}
+        style={styles.backgroundGradient}
+      />
+      
+      <ScrollView 
+        style={styles.scrollView}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
 
       {/* Stats Overview */}
-      <View style={styles.statsSection}>
+      <BlurView intensity={60} tint="light" style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Business Overview</Text>
         <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <FileText size={20} color="#1E40AF" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#1E40AF', '#1E3A8A']} style={styles.statIcon}>
+              <FileText size={18} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.statContent}>
               <Text style={styles.statNumber}>{stats.availableTenders}</Text>
+              <Text style={styles.statLabel}>Available Tenders</Text>
             </View>
-            <Text style={styles.statLabel}>Available Tenders</Text>
-          </View>
+          </BlurView>
           
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <Clock size={20} color="#F59E0B" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.statIcon}>
+              <Clock size={18} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.statContent}>
               <Text style={styles.statNumber}>{stats.activeBids}</Text>
+              <Text style={styles.statLabel}>Active Bids</Text>
             </View>
-            <Text style={styles.statLabel}>Active Bids</Text>
-          </View>
+          </BlurView>
           
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <Award size={20} color="#10B981" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#10B981', '#059669']} style={styles.statIcon}>
+              <Award size={18} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.statContent}>
               <Text style={styles.statNumber}>{stats.wonContracts}</Text>
+              <Text style={styles.statLabel}>Won Contracts</Text>
             </View>
-            <Text style={styles.statLabel}>Won Contracts</Text>
-          </View>
+          </BlurView>
           
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <Activity size={20} color="#F59E0B" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#8B5CF6', '#7C3AED']} style={styles.statIcon}>
+              <Activity size={18} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.statContent}>
               <Text style={styles.statNumber}>{stats.activeProjects}</Text>
+              <Text style={styles.statLabel}>Active Projects</Text>
             </View>
-            <Text style={styles.statLabel}>Active Projects</Text>
-          </View>
+          </BlurView>
           
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <CheckCircle size={20} color="#8B5CF6" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#06B6D4', '#0891B2']} style={styles.statIcon}>
+              <CheckCircle size={18} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.statContent}>
               <Text style={styles.statNumber}>{stats.completedProjects}</Text>
+              <Text style={styles.statLabel}>Completed</Text>
             </View>
-            <Text style={styles.statLabel}>Completed</Text>
-          </View>
+          </BlurView>
         </View>
-      </View>
+      </BlurView>
 
       {/* Filters */}
-      <View style={styles.filtersSection}>
+      <BlurView intensity={60} tint="light" style={styles.filtersSection}>
         <Text style={styles.sectionTitle}>Tender Opportunities</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.filtersList}>
@@ -513,13 +536,13 @@ export default function TenderDashboard() {
             ))}
           </View>
         </ScrollView>
-      </View>
+      </BlurView>
 
       {/* Tenders List */}
-      <View style={styles.tendersSection}>
+      <BlurView intensity={60} tint="light" style={styles.tendersSection}>
         <View style={styles.tendersList}>
           {displayTenders.map((tender) => (
-            <View key={tender.id} style={styles.tenderCard}>
+            <BlurView key={tender.id} intensity={40} tint="light" style={styles.tenderCard}>
               {/* Tender Header */}
               <View style={styles.tenderHeader}>
                 <View style={styles.tenderStatus}>
@@ -633,49 +656,56 @@ export default function TenderDashboard() {
               <View style={styles.tenderActions}>
                 {tender.status === 'available' && !userBids.find(bid => bid.tender_id === tender.id) && (
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.bidButton]}
+                    style={styles.bidButton}
                     onPress={() => handleBid(tender)}
                   >
-                    <Plus size={16} color="#FFFFFF" />
-                    <Text style={styles.bidButtonText}>Submit Bid</Text>
+                    <LinearGradient colors={['#1E40AF', '#1E3A8A']} style={styles.bidButtonGradient}>
+                      <Plus size={16} color="#FFFFFF" />
+                      <Text style={styles.bidButtonText}>Submit Bid</Text>
+                    </LinearGradient>
                   </TouchableOpacity>
                 )}
 
                 {/* Start Work Button */}
                 {tender.workflow_stage === 'awarded' && tender.awarded_contractor_id === user?.id && (
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.startWorkButton]}
+                    style={styles.startWorkButton}
                     onPress={() => handleStartWork(tender)}
                   >
-                    <Activity size={16} color="#FFFFFF" />
-                    <Text style={styles.startWorkButtonText}>Start Work</Text>
+                    <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.startWorkButtonGradient}>
+                      <Activity size={16} color="#FFFFFF" />
+                      <Text style={styles.startWorkButtonText}>Start Work</Text>
+                    </LinearGradient>
                   </TouchableOpacity>
                 )}
 
                 {/* Submit Completion Button */}
                 {tender.workflow_stage === 'work_in_progress' && tender.awarded_contractor_id === user?.id && (
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.completeWorkButton]}
+                    style={styles.completeWorkButton}
                     onPress={() => handleSubmitCompletion(tender)}
                   >
-                    <CheckCircle size={16} color="#FFFFFF" />
-                    <Text style={styles.completeWorkButtonText}>Submit Completion</Text>
+                    <LinearGradient colors={['#10B981', '#059669']} style={styles.completeWorkButtonGradient}>
+                      <CheckCircle size={16} color="#FFFFFF" />
+                      <Text style={styles.completeWorkButtonText}>Submit Completion</Text>
+                    </LinearGradient>
                   </TouchableOpacity>
                 )}
 
-                <TouchableOpacity style={[styles.actionButton, styles.detailsButton]}>
+                <TouchableOpacity style={styles.detailsButton}>
                   <Text style={styles.detailsButtonText}>View Details</Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </BlurView>
           ))}
         </View>
-      </View>
+      </BlurView>
 
       {/* Bid Form Modal */}
       {showBidForm && selectedTender && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+        <Modal visible={showBidForm} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <BlurView intensity={80} tint="light" style={styles.modalContent}>
             <Text style={styles.modalTitle}>Submit Bid</Text>
             <Text style={styles.modalSubtitle}>{selectedTender.title}</Text>
 
@@ -706,26 +736,29 @@ export default function TenderDashboard() {
 
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton]}
+                style={styles.cancelButton}
                 onPress={() => setShowBidForm(false)}
               >
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButton, styles.submitButton]}
+                style={styles.submitButton}
                 onPress={submitBid}
               >
-                <Text style={styles.submitButtonText}>Submit Bid</Text>
+                <LinearGradient colors={['#1E40AF', '#1E3A8A']} style={styles.submitButtonGradient}>
+                  <Text style={styles.submitButtonText}>Submit Bid</Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
+            </BlurView>
           </View>
-        </View>
+        </Modal>
       )}
 
       {/* Work Completion Modal */}
       <Modal visible={showWorkModal} transparent animationType="slide">
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <BlurView intensity={80} tint="light" style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Submit Work Completion</Text>
               <TouchableOpacity onPress={() => setShowWorkModal(false)}>
@@ -801,16 +834,19 @@ export default function TenderDashboard() {
                 onPress={submitWorkCompletion}
                 disabled={submittingWork}
               >
-                <CheckCircle size={16} color="#FFFFFF" />
-                <Text style={styles.submitButtonText}>
-                  {submittingWork ? 'Submitting...' : 'Submit Completion'}
-                </Text>
+                <LinearGradient colors={['#10B981', '#059669']} style={styles.submitButtonGradient}>
+                  <CheckCircle size={16} color="#FFFFFF" />
+                  <Text style={styles.submitButtonText}>
+                    {submittingWork ? 'Submitting...' : 'Submit Completion'}
+                  </Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
-          </View>
+          </BlurView>
         </View>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -818,6 +854,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F8FAFC',
+  },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  loadingGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  scrollView: {
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,
@@ -830,48 +883,17 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
   },
-  header: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-
-    // ✅ new shadow API
-    boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
-
-    // ✅ keep elevation for Android
-    elevation: 4,
-  },
-  greeting: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  contractorName: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  headerButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
   statsSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
+    margin: 20,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
     marginBottom: 8,
   },
   sectionTitle: {
@@ -888,11 +910,32 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: '#F9FAFB',
-    padding: 16,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 16,
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  statIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+  },
+  statContent: {
+    alignItems: 'center',
   },
   statHeader: {
     flexDirection: 'row',
@@ -901,42 +944,51 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   statNumber: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '700',
     color: '#111827',
+    marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
+    textAlign: 'center',
   },
   filtersSection: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 16,
+    marginHorizontal: 20,
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     marginBottom: 8,
   },
   filtersList: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
     gap: 8,
   },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
     gap: 6,
   },
   filterChipActive: {
-    backgroundColor: '#1E40AF',
+    backgroundColor: '#3B82F6',
     borderColor: '#1E40AF',
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
     color: '#6B7280',
   },
@@ -944,7 +996,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   filterChipBadge: {
-    backgroundColor: '#E5E7EB',
+    backgroundColor: 'rgba(107, 114, 128, 0.2)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,
@@ -954,22 +1006,34 @@ const styles = StyleSheet.create({
   filterChipBadgeText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#374151',
+    color: '#6B7280',
   },
   tendersSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
+    marginHorizontal: 20,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
     marginBottom: 20,
   },
   tendersList: {
     gap: 20,
   },
   tenderCard: {
-    backgroundColor: '#F9FAFB',
-    padding: 18,
-    borderRadius: 16,
+    padding: 20,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   tenderHeader: {
     flexDirection: 'row',
@@ -983,7 +1047,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
   tenderMeta: {
@@ -993,31 +1057,31 @@ const styles = StyleSheet.create({
   priorityBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   priorityText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   categoryBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   categoryText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
     textTransform: 'capitalize',
   },
   tenderTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
     color: '#111827',
     marginBottom: 8,
   },
   tenderDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#6B7280',
     lineHeight: 20,
     marginBottom: 16,
@@ -1025,31 +1089,31 @@ const styles = StyleSheet.create({
   departmentInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: 'rgba(139, 92, 246, 0.1)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 12,
     gap: 6,
     marginBottom: 8,
   },
   departmentText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#8B5CF6',
     fontWeight: '600',
   },
   sourceIssueInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: 'rgba(245, 158, 11, 0.1)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 12,
     gap: 6,
     marginBottom: 12,
   },
   sourceIssueText: {
-    fontSize: 12,
-    color: '#92400E',
+    fontSize: 13,
+    color: '#D97706',
     fontWeight: '500',
   },
   tenderDetails: {
@@ -1062,114 +1126,128 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   detailText: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#374151',
   },
   requirementsSection: {
     marginBottom: 16,
   },
   requirementsTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 8,
   },
   requirement: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     marginBottom: 4,
   },
   tenderInfo: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: 'rgba(59, 130, 246, 0.1)',
     paddingTop: 12,
     marginBottom: 12,
   },
   tenderInfoText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#9CA3AF',
   },
   myBidInfo: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 12,
     marginBottom: 16,
   },
   myBidText: {
-    fontSize: 14,
-    color: '#0369A1',
+    fontSize: 15,
+    color: '#1E40AF',
     fontWeight: '600',
   },
   tenderActions: {
     flexDirection: 'row',
     gap: 8,
   },
-  actionButton: {
+  bidButton: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  bidButtonGradient: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  bidButton: {
-    backgroundColor: '#1E40AF',
-    flexDirection: 'row',
+    paddingVertical: 12,
     gap: 6,
   },
   bidButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  detailsButton: {
-    backgroundColor: '#E5E7EB',
-  },
-  detailsButtonText: {
-    color: '#374151',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  startButton: {
-    backgroundColor: '#10B981',
-  },
-  startButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
   },
   startWorkButton: {
-    backgroundColor: '#F59E0B',
+    flex: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  startWorkButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    gap: 6,
   },
   startWorkButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
   },
   completeWorkButton: {
-    backgroundColor: '#10B981',
+    flex: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  completeWorkButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    gap: 6,
   },
   completeWorkButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
   },
+  detailsButton: {
+    backgroundColor: 'rgba(229, 231, 235, 0.8)',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  detailsButtonText: {
+    color: '#374151',
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
   workProgressInfo: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: 12,
     marginBottom: 16,
   },
   workProgressTitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#0369A1',
+    color: '#1E40AF',
     marginBottom: 4,
   },
   workProgressText: {
-    fontSize: 12,
-    color: '#0369A1',
+    fontSize: 13,
+    color: '#1E40AF',
   },
   modalForm: {
     maxHeight: 400,
@@ -1234,23 +1312,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 24,
     padding: 24,
     width: '100%',
     maxWidth: 400,
     maxHeight: '90%',
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1259,73 +1334,66 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: '#111827',
   },
   modalSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#6B7280',
     marginBottom: 20,
   },
   bidForm: {
     gap: 16,
   },
-  input: {
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
+  inputGroup: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 15,
+    fontWeight: '600',
     color: '#111827',
+    marginBottom: 8,
   },
-  textArea: {
-    height: 80,
-    textAlignVertical: 'top',
-  },
+  input: {
+    backgroundColor: 'rgba(249, 250, 251, 0.8)',
+    borderWidth: 1,
+    borderRadius: 12,
   modalActions: {
     flexDirection: 'row',
     gap: 12,
     marginTop: 24,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  modalButton: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: 'center',
   },
   cancelButton: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: 'center',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: 'rgba(229, 231, 235, 0.8)',
   },
   cancelButtonText: {
     color: '#374151',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
   },
   submitButton: {
     flex: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  submitButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
-    borderRadius: 8,
     gap: 6,
-    backgroundColor: '#1E40AF',
   },
   submitButtonDisabled: {
     opacity: 0.6,
   },
   submitButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
   },
 });

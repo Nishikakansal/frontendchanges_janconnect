@@ -30,7 +30,7 @@ import {
   getUserProfile,
   signOut,
 } from '../../lib/supabase';
-import ModernHeader from '../../components/navigation/ModernHeader';
+import ModernNavbar from '../../components/navigation/ModernNavbar';
 
 export default function AdminHome() {
   const router = useRouter();
@@ -176,6 +176,10 @@ export default function AdminHome() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <LinearGradient
+          colors={['rgba(59, 130, 246, 0.1)', 'rgba(147, 197, 253, 0.05)']}
+          style={styles.loadingGradient}
+        />
         <ActivityIndicator color="#1E40AF" size="large" />
         <Text style={styles.loadingText}>Loading admin panel...</Text>
       </View>
@@ -184,8 +188,20 @@ export default function AdminHome() {
 
   return (
     <View style={styles.container}>
+      <ModernNavbar 
+        title="Admin Control Panel"
+        showMenu={false}
+        showNotifications={true}
+        showProfile={true}
+        rightActions={[
+          {
+            icon: <LogOut size={20} color="#FFFFFF" />,
+            onPress: handleLogout
+          }
+        ]}
+      />
       <LinearGradient
-        colors={['rgba(59, 130, 246, 0.05)', 'rgba(147, 197, 253, 0.05)']}
+        colors={['rgba(59, 130, 246, 0.08)', 'rgba(147, 197, 253, 0.03)', 'rgba(255, 255, 255, 0.9)']}
         style={styles.backgroundGradient}
       />
       
@@ -193,45 +209,36 @@ export default function AdminHome() {
         style={styles.scrollView}
         contentContainerStyle={{ paddingBottom: 24 }}
       >
-      {/* Header */}
-      <BlurView intensity={20} tint="light" style={styles.header}>
-        <View style={styles.headerContent}>
-          <View style={styles.adminBadge}>
-            <Shield size={16} color="#FFFFFF" />
-            <Text style={styles.adminBadgeText}>ADMIN</Text>
-          </View>
-          <Text style={styles.title}>Admin Control Panel</Text>
-          <Text style={styles.subtitle}>
-            Welcome,{' '}
-            {profile?.full_name || profile?.first_name || 'Administrator'}
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <LogOut size={20} color="#EF4444" />
-        </TouchableOpacity>
-      </BlurView>
 
       {/* Quick Stats */}
-      <BlurView intensity={40} tint="light" style={styles.statsSection}>
+      <BlurView intensity={60} tint="light" style={styles.statsSection}>
         <Text style={styles.sectionTitle}>Quick Overview</Text>
         <View style={styles.statsGrid}>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Activity size={24} color="#EF4444" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#EF4444', '#DC2626']} style={styles.statIcon}>
+              <Activity size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{issueCounts.total}</Text>
             <Text style={styles.statLabel}>Total Issues</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Activity size={24} color="#F59E0B" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#F59E0B', '#D97706']} style={styles.statIcon}>
+              <Activity size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{issueCounts.pending}</Text>
             <Text style={styles.statLabel}>Pending</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Activity size={24} color="#1E40AF" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#1E40AF', '#1E3A8A']} style={styles.statIcon}>
+              <Activity size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{issueCounts.inProgress}</Text>
             <Text style={styles.statLabel}>In Progress</Text>
           </BlurView>
-          <BlurView intensity={20} tint="light" style={styles.statCard}>
-            <Activity size={24} color="#10B981" />
+          <BlurView intensity={30} tint="light" style={styles.statCard}>
+            <LinearGradient colors={['#10B981', '#059669']} style={styles.statIcon}>
+              <Activity size={20} color="#FFFFFF" />
+            </LinearGradient>
             <Text style={styles.statNumber}>{issueCounts.resolved}</Text>
             <Text style={styles.statLabel}>Resolved</Text>
           </BlurView>
@@ -239,7 +246,7 @@ export default function AdminHome() {
       </BlurView>
 
       {/* Admin Menu */}
-      <BlurView intensity={40} tint="light" style={styles.menuSection}>
+      <BlurView intensity={60} tint="light" style={styles.menuSection}>
         <Text style={styles.sectionTitle}>Administration Tools</Text>
         <View style={styles.menuGrid}>
           {adminMenuItems.map((item) => {
@@ -247,7 +254,7 @@ export default function AdminHome() {
             return (
               <BlurView
                 key={item.id}
-                intensity={20}
+                intensity={30}
                 tint="light"
                 style={styles.menuItem}
               >
@@ -256,14 +263,12 @@ export default function AdminHome() {
                   onPress={() => router.push(item.route)}
                   activeOpacity={0.7}
                 >
-                  <View
-                    style={[
-                      styles.menuIcon,
-                      { backgroundColor: item.color + '20' },
-                    ]}
+                  <LinearGradient
+                    colors={[item.color, item.color + 'CC']}
+                    style={styles.menuIcon}
                   >
-                    <IconComponent size={24} color={item.color} />
-                  </View>
+                    <IconComponent size={24} color="#FFFFFF" />
+                  </LinearGradient>
                   <View style={styles.menuContent}>
                     <Text style={styles.menuTitle}>{item.title}</Text>
                     <Text style={styles.menuDescription}>{item.description}</Text>
@@ -294,6 +299,13 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  loadingGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   scrollView: {
     flex: 1,
   },
@@ -309,57 +321,17 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontWeight: '500',
   },
-  header: {
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(59, 130, 246, 0.1)',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  adminBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#10B981',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-    gap: 4,
-  },
-  adminBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-  logoutButton: {
-    padding: 8,
-    backgroundColor: '#FEF2F2',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
   statsSection: {
     margin: 20,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   sectionTitle: {
     fontSize: 18,
@@ -375,21 +347,38 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: '45%',
-    padding: 16,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 16,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  statIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   statNumber: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
     color: '#111827',
-    marginTop: 8,
     marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#6B7280',
     fontWeight: '500',
     textAlign: 'center',
@@ -397,54 +386,68 @@ const styles = StyleSheet.create({
   menuSection: {
     marginHorizontal: 20,
     marginBottom: 20,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
   },
   menuGrid: {
     gap: 4,
   },
   menuItem: {
-    borderRadius: 12,
+    borderRadius: 16,
     marginBottom: 8,
     borderWidth: 1,
     borderColor: 'rgba(59, 130, 246, 0.1)',
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
   },
   menuItemContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    paddingVertical: 18,
+    paddingHorizontal: 18,
   },
   menuIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
   },
   menuContent: {
     flex: 1,
   },
   menuTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 2,
   },
   menuDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#6B7280',
   },
   menuArrow: {
     marginLeft: 12,
   },
   arrowText: {
-    fontSize: 24,
+    fontSize: 28,
     color: '#9CA3AF',
+    fontWeight: '300',
   },
 });
